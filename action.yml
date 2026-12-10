@@ -405,7 +405,8 @@ runs:
         HEAD_INPUT: ${{ inputs.head }}
         MQL_INPUT: ${{ inputs.mql }}
       run: |
-        export XDG_CONFIG_HOME="$(mktemp -d "$RUNNER_TEMP/microlink-difftool-config.XXXXXX")"
+        XDG_CONFIG_HOME="$(mktemp -d "$RUNNER_TEMP/microlink-difftool-config.XXXXXX")" || exit 1
+        export XDG_CONFIG_HOME
         eval "$(node -e "
           const fallback = ['/']
           const rawRoutes = String(process.env.ROUTES_INPUT ?? '').trim()

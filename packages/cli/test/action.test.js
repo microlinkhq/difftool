@@ -85,22 +85,27 @@ test('the diff step reads only the microlink-api-key input, never a saved login 
   const env = action.slice(start, action.indexOf('\n      run: |\n', start))
   assert.match(env, /^ {8}MICROLINK_API_KEY: \$\{\{ inputs\.microlink-api-key \}\}$/m)
 
-  const [firstLine] = stepScript('Run microlink-difftool').split('\n')
+  const setup = stepScript('Run microlink-difftool').split('\n').slice(0, 2).join('\n')
   assert.equal(
-    firstLine,
-    'export XDG_CONFIG_HOME="$(mktemp -d "$RUNNER_TEMP/microlink-difftool-config.XXXXXX")"'
+    setup,
+    'XDG_CONFIG_HOME="$(mktemp -d "$RUNNER_TEMP/microlink-difftool-config.XXXXXX")" || exit 1\nexport XDG_CONFIG_HOME'
   )
+
+  const runSetup = runnerTemp =>
+    spawnSync('bash', ['-c', `${setup}\nls -A "$XDG_CONFIG_HOME"; echo "$XDG_CONFIG_HOME"`], {
+      env: { PATH: process.env.PATH, RUNNER_TEMP: runnerTemp },
+      encoding: 'utf8'
+    })
 
   const runnerTemp = mkdtempSync(path.join(tmpdir(), 'runner-temp-'))
   try {
-    const configHomes = [1, 2].map(() =>
-      spawnSync('bash', ['-c', `${firstLine}\nls -A "$XDG_CONFIG_HOME"; echo "$XDG_CONFIG_HOME"`], {
-        env: { PATH: process.env.PATH, RUNNER_TEMP: runnerTemp },
-        encoding: 'utf8'
-      }).stdout.trim()
-    )
+    const configHomes = [1, 2].map(() => runSetup(runnerTemp).stdout.trim())
     assert.ok(configHomes.every(dir => dir.startsWith(`${runnerTemp}/microlink-difftool-config.`)))
     assert.notEqual(configHomes[0], configHomes[1])
+
+    const failed = runSetup(path.join(runnerTemp, 'missing', 'folder'))
+    assert.notEqual(failed.status, 0)
+    assert.equal(failed.stdout, '')
   } finally {
     rmSync(runnerTemp, { recursive: true, force: true })
   }
