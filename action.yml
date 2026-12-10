@@ -400,12 +400,12 @@ runs:
       shell: bash
       env:
         MICROLINK_API_KEY: ${{ inputs.microlink-api-key }}
-        XDG_CONFIG_HOME: ${{ runner.temp }}/microlink-difftool-config
         OUT_DIR: ${{ runner.temp }}/microlink-difftool
         ROUTES_INPUT: ${{ inputs.routes }}
         HEAD_INPUT: ${{ inputs.head }}
         MQL_INPUT: ${{ inputs.mql }}
       run: |
+        export XDG_CONFIG_HOME="$(mktemp -d "$RUNNER_TEMP/microlink-difftool-config.XXXXXX")"
         eval "$(node -e "
           const fallback = ['/']
           const rawRoutes = String(process.env.ROUTES_INPUT ?? '').trim()
