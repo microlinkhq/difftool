@@ -79,3 +79,10 @@ test('a Vercel TTL is forwarded only when it is set, and Upstash upload ignores 
   assert.equal(flags('3600'), '--ttl-seconds 3600')
   assert.doesNotMatch(stepScript('Upload screenshots to Upstash Blob'), /TTL_INPUT|ttl-seconds/)
 })
+
+test('the diff step reads only the microlink-api-key input, never a saved login on the runner', () => {
+  const start = action.indexOf('    - name: Run microlink-difftool\n')
+  const env = action.slice(start, action.indexOf('\n      run: |\n', start))
+  assert.match(env, /MICROLINK_API_KEY: \$\{\{ inputs\.microlink-api-key \}\}/)
+  assert.match(env, /XDG_CONFIG_HOME: \$\{\{ runner\.temp \}\}\/microlink-difftool-config/)
+})

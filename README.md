@@ -75,7 +75,7 @@ Exit code: `0` if `diffRatio ≤ threshold`, `1` otherwise.
 
 ## Auth
 
-Set `MICROLINK_API_KEY` to use a paid plan; otherwise the free tier applies.
+To use a paid plan, run `npx microlink.io login` once, or set `MICROLINK_API_KEY` (for CI). The saved login wins over `MICROLINK_API_KEY`, as in the `microlink` CLI. With neither, the free tier applies.
 
 ## GitHub Action
 

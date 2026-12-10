@@ -400,6 +400,7 @@ runs:
       shell: bash
       env:
         MICROLINK_API_KEY: ${{ inputs.microlink-api-key }}
+        XDG_CONFIG_HOME: ${{ runner.temp }}/microlink-difftool-config
         OUT_DIR: ${{ runner.temp }}/microlink-difftool
         ROUTES_INPUT: ${{ inputs.routes }}
         HEAD_INPUT: ${{ inputs.head }}

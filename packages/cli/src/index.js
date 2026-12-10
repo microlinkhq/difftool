@@ -5,6 +5,7 @@ import { PNG } from 'pngjs'
 
 import { composite } from './composite.js'
 import { diff as runDiff } from './diff.js'
+import { resolveApiKey } from './api-key.js'
 import { screenshot } from './microlink.js'
 
 const DEFAULT_THRESHOLD = 0.001
@@ -211,7 +212,7 @@ export const run = async ({
   warningThreshold,
   pixelThreshold = DEFAULT_PIXEL_THRESHOLD,
   mql: mqlOpts = {},
-  apiKey = process.env.MICROLINK_API_KEY,
+  apiKey = resolveApiKey(),
   cwd = process.cwd(),
   log = noop
 } = {}) => {
