@@ -79,3 +79,34 @@ test('a Vercel TTL is forwarded only when it is set, and Upstash upload ignores 
   assert.equal(flags('3600'), '--ttl-seconds 3600')
   assert.doesNotMatch(stepScript('Upload screenshots to Upstash Blob'), /TTL_INPUT|ttl-seconds/)
 })
+
+test('the diff step reads only the microlink-api-key input, never a saved login on the runner', () => {
+  const start = action.indexOf('    - name: Run microlink-difftool\n')
+  const env = action.slice(start, action.indexOf('\n      run: |\n', start))
+  assert.match(env, /^ {8}MICROLINK_API_KEY: \$\{\{ inputs\.microlink-api-key \}\}$/m)
+
+  const setup = stepScript('Run microlink-difftool').split('\n').slice(0, 2).join('\n')
+  assert.equal(
+    setup,
+    'XDG_CONFIG_HOME="$(mktemp -d "$RUNNER_TEMP/microlink-difftool-config.XXXXXX")" || exit 1\nexport XDG_CONFIG_HOME'
+  )
+
+  const runSetup = runnerTemp =>
+    spawnSync('bash', ['-c', `${setup}\nls -A "$XDG_CONFIG_HOME"; echo "$XDG_CONFIG_HOME"`], {
+      env: { PATH: process.env.PATH, RUNNER_TEMP: runnerTemp },
+      encoding: 'utf8'
+    })
+
+  const runnerTemp = mkdtempSync(path.join(tmpdir(), 'runner-temp-'))
+  try {
+    const configHomes = [1, 2].map(() => runSetup(runnerTemp).stdout.trim())
+    assert.ok(configHomes.every(dir => dir.startsWith(`${runnerTemp}/microlink-difftool-config.`)))
+    assert.notEqual(configHomes[0], configHomes[1])
+
+    const failed = runSetup(path.join(runnerTemp, 'missing', 'folder'))
+    assert.notEqual(failed.status, 0)
+    assert.equal(failed.stdout, '')
+  } finally {
+    rmSync(runnerTemp, { recursive: true, force: true })
+  }
+})

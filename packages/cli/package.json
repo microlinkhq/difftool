@@ -30,7 +30,7 @@
     "@vercel/blob": "2.9.0",
     "cac": "~7.1.0",
     "canvas": "~3.2.3",
-    "microlink.io": "~1.0.2",
+    "microlink.io": "~1.8.0",
     "pixelmatch": "~8.0.0",
     "pngjs": "~7.0.0"
   },
